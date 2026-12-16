@@ -45,6 +45,7 @@ import TemplateMenu from "./components/TemplateMenu";
 import FindLayer from "./components/FindLayer";
 import WorkspaceControls from "./components/WorkspaceControls";
 import CheckpointControls from "./components/CheckpointControls";
+import ModalDialog from "./components/ModalDialog";
 import { preferredSnapshotScope, snapshotScopes } from "./snapshotView";
 import Library from "./components/Library";
 import Inspector from "./components/Inspector";
@@ -181,12 +182,32 @@ export default function App() {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const change = () => setSystemDark(media.matches);
     media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
+    const syncStorage = (event: StorageEvent) => {
+      if (event.key !== THEME_STORAGE) return;
+      const next = event.newValue;
+      setThemeMode(next === "light" || next === "dark" ? next : "system");
+    };
+    window.addEventListener("storage", syncStorage);
+    return () => {
+      media.removeEventListener("change", change);
+      window.removeEventListener("storage", syncStorage);
+    };
   }, []);
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = effectiveTheme;
+    const scheme = themeMode === "system" ? "light dark" : themeMode;
+    let colorSchemeMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="color-scheme"]',
+    );
+    if (!colorSchemeMeta) {
+      colorSchemeMeta = document.createElement("meta");
+      colorSchemeMeta.name = "color-scheme";
+      document.head.append(colorSchemeMeta);
+    }
+    colorSchemeMeta.content = scheme;
     try {
-      localStorage.setItem(THEME_STORAGE, themeMode);
+      if (themeMode === "system") localStorage.removeItem(THEME_STORAGE);
+      else localStorage.setItem(THEME_STORAGE, themeMode);
     } catch {
       /* Theme still applies for this session. */
     }
@@ -746,8 +767,8 @@ export default function App() {
             <button
               className={themeMode === "system" ? "active" : ""}
               onClick={() => setThemeMode("system")}
-              title="Follow system theme"
-              aria-label="Follow system theme"
+              title={`System theme (currently ${systemDark ? "dark" : "light"})`}
+              aria-label={`System theme (currently ${systemDark ? "dark" : "light"})`}
               aria-pressed={themeMode === "system"}
             >
               <Monitor size={13} />
@@ -1078,20 +1099,14 @@ export default function App() {
           </button>
         </div>
       )}
-      {dialog && (
-        <div
-          className="modal-backdrop"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setDialog(null);
-          }}
-        >
-          <div
-            className="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="dialog-title"
-          >
+      <ModalDialog
+        open={dialog !== null}
+        onClose={() => setDialog(null)}
+        className="modal"
+        ariaLabelledBy="dialog-title"
+      >
             <button
+              type="button"
               className="modal-close icon-button"
               onClick={() => setDialog(null)}
               aria-label="Close dialog"
@@ -1199,9 +1214,7 @@ export default function App() {
                 )}
               </>
             )}
-          </div>
-        </div>
-      )}
+      </ModalDialog>
     </div>
   );
 }

@@ -76,7 +76,7 @@ export function compactGridColumns(
   }
   // Move shorter branches toward their first join, without changing their
   // dependency order. Long skip connections remain long by necessity.
-  for (const id of [...ids].reverse()) {
+  for (const id of ids.toReversed()) {
     const children = outgoing.get(id) ?? [];
     if (children.length) x.set(id, Math.max(x.get(id)!, Math.min(...children.map(child => x.get(child)! - gap(id, child)))));
   }

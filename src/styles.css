@@ -3,7 +3,7 @@
 /* Theme tokens. Tone 0 is the furthest background and tone 9 the strongest ink.
    Light theme reverses the tone scale, so components only need semantic tokens. */
 :root {
-  --scheme: dark;
+  color-scheme: light dark;
   --tone-0-rgb: 9 12 17;
   --tone-1-rgb: 14 18 25;
   --tone-2-rgb: 20 26 34;
@@ -23,8 +23,14 @@
   --shadow-rgb: 0 0 0;
   --graph-label-rgb: 203 170 144;
 }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]),
 html[data-theme="light"] {
-  --scheme: light;
   --tone-0-rgb: 248 250 252;
   --tone-1-rgb: 243 246 249;
   --tone-2-rgb: 235 240 245;
@@ -44,6 +50,28 @@ html[data-theme="light"] {
   --shadow-rgb: 0 0 0;
   --graph-label-rgb: 126 82 48;
 }
+@media (prefers-color-scheme: light) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])):not([data-theme="dark"]) {
+    --tone-0-rgb: 248 250 252;
+    --tone-1-rgb: 243 246 249;
+    --tone-2-rgb: 235 240 245;
+    --tone-3-rgb: 222 229 236;
+    --tone-4-rgb: 205 214 224;
+    --tone-5-rgb: 175 186 198;
+    --tone-6-rgb: 131 143 156;
+    --tone-7-rgb: 93 105 118;
+    --tone-8-rgb: 47 57 69;
+    --tone-9-rgb: 17 23 31;
+    --accent-rgb: 69 85 214;
+    --accent-strong-rgb: 54 69 188;
+    --info-rgb: 31 111 149;
+    --violet-rgb: 125 74 158;
+    --warm-rgb: 165 90 50;
+    --danger-rgb: 176 58 58;
+    --shadow-rgb: 0 0 0;
+    --graph-label-rgb: 126 82 48;
+  }
+}
 /* end theme tokens */
 
 :root {
@@ -57,16 +85,22 @@ html[data-theme="light"] {
   font-synthesis: none;
   font-weight: 400;
   font-size: 13px;
-  --bg: rgb(var(--tone-0-rgb));
-  --panel: rgb(var(--tone-1-rgb));
-  --line: rgb(var(--tone-3-rgb));
-  --muted: rgb(var(--tone-6-rgb));
-  --lime: rgb(var(--accent-rgb));
-  --accent: rgb(var(--accent-rgb));
+  --bg: light-dark(rgb(248 250 252), rgb(9 12 17));
+  --panel: light-dark(rgb(243 246 249), rgb(14 18 25));
+  --line: light-dark(rgb(222 229 236), rgb(29 37 47));
+  --muted: light-dark(rgb(131 143 156), rgb(82 96 112));
+  --lime: light-dark(rgb(69 85 214), rgb(141 160 255));
+  --accent: light-dark(rgb(69 85 214), rgb(141 160 255));
+  --scrollbar-thumb: light-dark(rgb(131 143 156), rgb(82 96 112));
+  --scrollbar-track: transparent;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
 }
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
 }
 body {
   margin: 0;
@@ -122,16 +156,22 @@ button {
   background: rgb(var(--accent-rgb));
   color: rgb(var(--tone-2-rgb));
 }
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--tone-4-rgb));
-  border-radius: 10px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
+@supports not (scrollbar-color: auto) {
+  :root,
+  * {
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 svg {
   flex-shrink: 0;
@@ -1454,7 +1494,6 @@ kbd {
   padding: 0 8px;
   color: rgb(var(--accent-rgb));
   font: 11px var(--mono);
-  color-scheme: var(--scheme);
 }
 .parameter-field input:hover {
   border-color: rgb(var(--tone-5-rgb));
@@ -1532,7 +1571,6 @@ kbd {
   padding: 0 5px;
   font-size: 10px;
   cursor: pointer;
-  color-scheme: var(--scheme);
 }
 .add-dependency select option {
   background: rgb(var(--tone-2-rgb));
@@ -1722,19 +1760,20 @@ kbd {
 .toast-error > svg {
   color: rgb(var(--warm-rgb));
 }
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  color: rgb(var(--tone-8-rgb));
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: rgb(0 0 0 / 0.72);
   backdrop-filter: blur(7px);
-  display: grid;
-  place-items: center;
-  z-index: 70;
-  padding: 24px;
 }
 .modal {
   position: relative;
-  max-width: 590px;
+  max-width: min(590px, calc(100vw - 48px));
   width: 100%;
   max-height: 90vh;
   overflow: auto;
@@ -2924,7 +2963,8 @@ kbd {
 .checkpoint-note { margin: 12px 0; padding: 10px; background: rgb(var(--tone-3-rgb)); border: 1px solid rgb(var(--tone-5-rgb)); border-radius: 4px; color: rgb(var(--accent-rgb)); font-size: 10px; line-height: 1.8; }
 .checkpoint-note strong, .checkpoint-note span { display: block; }
 .checkpoint-note.revision-mismatch { border-color: rgb(var(--warm-rgb)); background: rgb(var(--warm-rgb)); color: rgb(var(--warm-rgb)); }
-.checkpoint-dialog { width: min(860px, 94vw); max-height: 87vh; display: flex; flex-direction: column; padding: 25px; color: rgb(var(--tone-8-rgb)); background: rgb(var(--tone-2-rgb)); border: 1px solid rgb(var(--tone-5-rgb)); border-radius: 9px; box-shadow: 0 24px 100px #0009; }
+.checkpoint-dialog { width: min(860px, 94vw); max-height: 87vh; padding: 25px; color: rgb(var(--tone-8-rgb)); background: rgb(var(--tone-2-rgb)); border: 1px solid rgb(var(--tone-5-rgb)); border-radius: 9px; box-shadow: 0 24px 100px #0009; }
+.checkpoint-dialog[open] { display: flex; flex-direction: column; }
 .checkpoint-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; }
 .checkpoint-dialog h2 { font-size: 20px; color: rgb(var(--accent-rgb)); font-weight: 500; margin: 9px 0; overflow-wrap: anywhere; }
 .checkpoint-dialog p { font-size: 11px; line-height: 1.8; margin: 5px 0; }

@@ -1293,7 +1293,7 @@ export function residualProjectionPlan(
     branches.some((b) => !b.info || b.info.shape.length !== 3)
   )
     return null;
-  const target = [...branches].sort(
+  const target = branches.toSorted(
     (a, b) =>
       b.info.depth - a.info.depth ||
       a.info.shape[1] * a.info.shape[2] - b.info.shape[1] * b.info.shape[2],

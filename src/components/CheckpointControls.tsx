@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, FileSearch, Loader2, X } from "lucide-react";
 import { bytesText, cleanGraph, parseGraph, type ModelGraph } from "../model";
+import ModalDialog from "./ModalDialog";
 
 type TensorInfo = { name: string; shape: number[]; dtype: string; bytes: number; meta: boolean };
 type Checkpoint = { id: string; filename: string; sha256: string; tensor_count: number; tensor_elements: number; tensor_bytes: number; file_bytes: number; has_weights: boolean; has_optimizer: boolean; architecture?: string; decisions?: number; graph?: ModelGraph; tensors: TensorInfo[]; download_url?: string; weights_origin?: string };
@@ -22,7 +23,7 @@ export default function CheckpointControls({ graph, valid, canBuild, onImport, o
   const [search, setSearch] = useState("");
   const [pairError, setPairError] = useState("");
   useEffect(() => {
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setMenu(false); setOpen(false); } };
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setMenu(false); };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
@@ -93,8 +94,9 @@ export default function CheckpointControls({ graph, valid, canBuild, onImport, o
       </div></>}
     </div>
     <input ref={file} type="file" hidden multiple accept=".json,.pt,.pth" onChange={event => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ""; if (files.length) void importFiles(files); }} />
-    {open && info && <div className="modal-backdrop" onClick={() => setOpen(false)}><section className="checkpoint-dialog" role="dialog" aria-label="Checkpoint tensors" aria-modal="true" onClick={e => e.stopPropagation()}>
-      <div className="checkpoint-dialog-heading"><div><span className="snapshot-kicker">LOCAL CHECKPOINT</span><h2>{info.filename}</h2></div><button className="icon-button" aria-label="Close checkpoint" onClick={() => setOpen(false)}><X size={16} /></button></div>
+    <ModalDialog open={open && info !== null} onClose={() => setOpen(false)} className="checkpoint-dialog" ariaLabel="Checkpoint tensors">
+      {info && <>
+      <div className="checkpoint-dialog-heading"><div><span className="snapshot-kicker">LOCAL CHECKPOINT</span><h2>{info.filename}</h2></div><button type="button" className="icon-button" aria-label="Close checkpoint" onClick={() => setOpen(false)}><X size={16} /></button></div>
       <p>{info.tensor_count.toLocaleString()} tensors · {info.tensor_elements.toLocaleString()} stored elements · {bytesText(info.tensor_bytes)}{info.has_optimizer ? " · training payload retained" : ""}</p>
       {info.architecture && <p>{info.architecture}{info.decisions ? ` · ${info.decisions.toLocaleString()} decisions` : ""}</p>}
       <p className="checkpoint-explanation">Tensor names and shapes can be checked against a diagram. A state_dict alone does not record the forward connections. Numerical weights are retained for export; the 3D view shows architecture.</p>
@@ -102,6 +104,7 @@ export default function CheckpointControls({ graph, valid, canBuild, onImport, o
       <details className="snapshot-detail"><summary>File SHA-256</summary><pre>{info.sha256}</pre></details>
       <label className="snapshot-search"><input autoFocus aria-label="Search checkpoint tensors" placeholder="Filter tensors by name…" value={search} onChange={e => setSearch(e.target.value)} /></label>
       <div className="tensor-table"><table><thead><tr><th>Tensor</th><th>Shape</th><th>Type</th></tr></thead><tbody>{info.tensors.filter(t => t.name.toLowerCase().includes(search.toLowerCase())).map(t => <tr key={t.name}><td>{t.name}</td><td>{t.shape.join(" × ") || "scalar"}</td><td>{t.dtype}{t.meta ? " · meta" : ""}</td></tr>)}</tbody></table></div>
-    </section></div>}
+      </>}
+    </ModalDialog>
   </>;
 }

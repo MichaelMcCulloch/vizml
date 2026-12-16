@@ -27,7 +27,7 @@ function ParameterField({ name, value, onChange, disabled = false, validate }: {
     }
   };
   return <label className="parameter-field schematic-parameter"><span>{label}</span><input className="text-field" type={typeof value === "number" ? "number" : "text"} step="any" value={draft}
-    aria-invalid={invalid} disabled={disabled} onChange={e => { setDraft(e.target.value); setInvalid(false); }} onBlur={commit} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+    aria-invalid={invalid} disabled={disabled} onChange={e => { setDraft(e.target.value); setInvalid(false); }} onBlur={commit} onKeyDown={e => { if (e.key === "Enter") { if (e.nativeEvent.isComposing || e.keyCode === 229) return; e.currentTarget.blur(); } }} />
     {invalid && <small role="alert">{validate ? "Enter a nonnegative whole number." : "Enter a valid number."}</small>}</label>;
 }
 
@@ -142,7 +142,7 @@ export default function SchematicInspector({ node, graph, analysis, onSelect, ov
           <label className="field-label" htmlFor="schematic-name">Name</label>
           <input id="schematic-name" className="text-field" maxLength={100} value={node.data.label} onChange={e => onUpdate(node.id, { label: e.target.value || "Layer" })} />
           <label className="field-label" htmlFor="schematic-shape">Declared output shape</label>
-          <input id="schematic-shape" className="text-field" value={shape} placeholder="B × L × 64" aria-invalid={!!shapeError} onChange={e => { const text = e.target.value; const draft = shapeDrafts.current.get(draftKey); shapeDrafts.current.set(draftKey, { text, baseline: draft?.baseline ?? shapeBaseline, error: "" }); setShape(text); setShapeError(""); }} onBlur={saveShape} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+          <input id="schematic-shape" className="text-field" value={shape} placeholder="B × L × 64" aria-invalid={!!shapeError} onChange={e => { const text = e.target.value; const draft = shapeDrafts.current.get(draftKey); shapeDrafts.current.set(draftKey, { text, baseline: draft?.baseline ?? shapeBaseline, error: "" }); setShape(text); setShapeError(""); }} onBlur={saveShape} onKeyDown={e => { if (e.key === "Enter") { if (e.nativeEvent.isComposing || e.keyCode === 229) return; e.currentTarget.blur(); } }} />
           <small className="schematic-field-hint">Separate dimensions with × or commas. Symbols such as B and L are allowed.</small>
           {shapeError && <><p className="schematic-error" role="alert">{shapeError}</p><button className="quiet-button" onClick={() => { shapeDrafts.current.delete(draftKey); setShape(formatDeclaredShape(node.data.output_shape)); setShapeError(""); }}>Discard shape draft</button></>}
           <ParameterField key={`${node.id}:parameter-count`} name="Declared parameter count" value={Number(data.parameter_count ?? 0)}

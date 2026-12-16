@@ -85,7 +85,7 @@ function orderedPorts(points: THREE.Vector3[]) {
   // World-space translation changes those bits; quantized local rows keep
   // left/right pairs in the same order after moving or resizing a glyph.
   const row = (point: THREE.Vector3) => height > 0 ? Math.round((point.y - minY) / height * 1e6) : 0;
-  return [...points].sort((a, b) => row(b) - row(a) || a.z - b.z || a.x - b.x);
+  return points.toSorted((a, b) => row(b) - row(a) || a.z - b.z || a.x - b.x);
 }
 
 export function pairConnectionPorts(source: THREE.Vector3[], target: THREE.Vector3[]) {

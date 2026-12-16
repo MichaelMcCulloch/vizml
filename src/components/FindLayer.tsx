@@ -29,7 +29,7 @@ export default function FindLayer({ graph, onFind }: { graph: ModelGraph; onFind
         onChange={event => { setQuery(event.target.value); setActive(0); }} onKeyDown={event => {
           if (event.key === "Escape") { event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
           if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); if (matches.length) setActive((index + (event.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length); }
-          if (event.key === "Enter" && matches[index]) { event.preventDefault(); onFind(matches[index].id); setOpen(false); trigger.current?.focus(); }
+          if (event.key === "Enter" && matches[index]) { event.preventDefault(); if (event.nativeEvent.isComposing || event.keyCode === 229) return; onFind(matches[index].id); setOpen(false); trigger.current?.focus(); }
         }} /><button className="icon-button" aria-label="Close layer search" onClick={() => setOpen(false)}><X size={13} /></button></div>
       <div className="find-layer-results" id={listId} role="listbox" aria-label="Matching layers">{matches.length ? matches.map((node, i) => <button key={node.id} id={`${listId}-${i}`} role="option" aria-selected={i === index} onMouseEnter={() => setActive(i)} onClick={() => { onFind(node.id); setOpen(false); }}>
         <strong>{node.data.label}</strong><small>{catalog[node.data.kind].title} · {node.id}</small>

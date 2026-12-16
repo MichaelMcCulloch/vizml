@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, FolderOpen, Save, X } from "lucide-react";
 import type { ModelGraph } from "../model";
 import { deleteWorkspace, listWorkspace, openWorkspace, saveWorkspace, type WorkspaceItem } from "../workspace";
+import ModalDialog from "./ModalDialog";
 
 export default function WorkspaceControls({ graph, projectId, onProjectId, onSaved, onOpen, onNew, getWorkspaceVersion, onNotice }: {
   graph: ModelGraph; projectId: string | null; onProjectId: (id: string | null) => void;
@@ -74,17 +75,21 @@ export default function WorkspaceControls({ graph, projectId, onProjectId, onSav
         </div>)}
       </div></>}
     </div>
-    {projectName !== null && <div className="modal-backdrop" onClick={() => setProjectName(null)}><section className="workspace-dialog" role="dialog" aria-label="Save project" aria-modal="true" onClick={e => e.stopPropagation()}>
-      <h2>{saveCopy ? "Save as new project" : "Save project"}</h2><p>Save this graph in the workspace.</p>
-      <label className="field-label" htmlFor="project-name">Project name</label>
-      <input id="project-name" autoFocus className="text-field" value={projectName} maxLength={100} onChange={e => setProjectName(e.target.value)} onKeyDown={e => { if (e.key === "Enter") void saveProject(saveCopy, projectName); if (e.key === "Escape") setProjectName(null); }} />
-      <div className="workspace-dialog-actions"><button className="quiet-button" onClick={() => setProjectName(null)}>Cancel</button><button className="export-button" disabled={busy || !projectName.trim()} onClick={() => void saveProject(saveCopy, projectName)}>Save project</button></div>
-    </section></div>}
-    {templateName !== null && <div className="modal-backdrop" onClick={() => setTemplateName(null)}><section className="workspace-dialog" role="dialog" aria-label="Save template" aria-modal="true" onClick={e => e.stopPropagation()}>
-      <h2>Save as template</h2><p>Save a reusable copy of the current graph.</p>
-      <label className="field-label" htmlFor="template-name">Template name</label>
-      <input id="template-name" autoFocus className="text-field" value={templateName} maxLength={100} onChange={e => setTemplateName(e.target.value)} onKeyDown={e => { if (e.key === "Enter") void saveTemplate(); if (e.key === "Escape") setTemplateName(null); }} />
-      <div className="workspace-dialog-actions"><button className="quiet-button" onClick={() => setTemplateName(null)}>Cancel</button><button className="export-button" disabled={busy || !templateName.trim()} onClick={() => void saveTemplate()}>Save template</button></div>
-    </section></div>}
+    <ModalDialog open={projectName !== null} onClose={() => setProjectName(null)} className="workspace-dialog" ariaLabel="Save project">
+      {projectName !== null && <form onSubmit={e => { e.preventDefault(); void saveProject(saveCopy, projectName); }}>
+        <h2>{saveCopy ? "Save as new project" : "Save project"}</h2><p>Save this graph in the workspace.</p>
+        <label className="field-label" htmlFor="project-name">Project name</label>
+        <input id="project-name" autoFocus className="text-field" value={projectName} maxLength={100} onChange={e => setProjectName(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (e.nativeEvent.isComposing || e.keyCode === 229) return; void saveProject(saveCopy, projectName); } }} />
+        <div className="workspace-dialog-actions"><button type="button" className="quiet-button" onClick={() => setProjectName(null)}>Cancel</button><button type="submit" className="export-button" disabled={busy || !projectName.trim()}>Save project</button></div>
+      </form>}
+    </ModalDialog>
+    <ModalDialog open={templateName !== null} onClose={() => setTemplateName(null)} className="workspace-dialog" ariaLabel="Save template">
+      {templateName !== null && <form onSubmit={e => { e.preventDefault(); void saveTemplate(); }}>
+        <h2>Save as template</h2><p>Save a reusable copy of the current graph.</p>
+        <label className="field-label" htmlFor="template-name">Template name</label>
+        <input id="template-name" autoFocus className="text-field" value={templateName} maxLength={100} onChange={e => setTemplateName(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (e.nativeEvent.isComposing || e.keyCode === 229) return; void saveTemplate(); } }} />
+        <div className="workspace-dialog-actions"><button type="button" className="quiet-button" onClick={() => setTemplateName(null)}>Cancel</button><button type="submit" className="export-button" disabled={busy || !templateName.trim()}>Save template</button></div>
+      </form>}
+    </ModalDialog>
   </>;
 }

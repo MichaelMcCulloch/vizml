@@ -352,7 +352,7 @@ export default function Architecture({
       }
     }
     // Right-align short input branches at the union while preserving topological order.
-    for (const id of [...validNodes].reverse()) {
+    for (const id of validNodes.toReversed()) {
       const children = graph.edges
         .filter((e) => e.source === id)
         .map((e) => depths.get(e.target))
@@ -396,7 +396,7 @@ export default function Architecture({
       );
     }
     const downstream = new Map<string, number>();
-    for (const id of [...validNodes].reverse()) {
+    for (const id of validNodes.toReversed()) {
       const own = information.get(id) ?? 1;
       const children = graph.edges
         .filter(
@@ -433,7 +433,7 @@ export default function Architecture({
     // river trunk with parallel channels: X is progress, Y is flow hierarchy,
     // Z is the sibling channel.
     const flowHeight = new Map<string, number>();
-    for (const id of [...validNodes].reverse()) {
+    for (const id of validNodes.toReversed()) {
       let longest = 0;
       for (const edge of graph.edges) {
         if (edge.source !== id) continue;
@@ -552,7 +552,7 @@ export default function Architecture({
       laneOfNode.set(node, lane);
       lateralOfNode.set(node, lateral);
       const family = layoutFamily(node);
-      const children = [...(flowChildren.get(node) ?? [])].sort(
+      const children = (flowChildren.get(node) ?? []).toSorted(
         (a, b) =>
           (flowSize.get(b) ?? 1) - (flowSize.get(a) ?? 1) ||
           (flowDepth.get(b) ?? 0) - (flowDepth.get(a) ?? 0) ||
@@ -1509,7 +1509,7 @@ export default function Architecture({
     ) => {
       if (!source.length || !target.length) return;
       const exactExtent = (points: THREE.Vector3[]) => {
-        const ordered = [...points].sort((a, b) => b.y - a.y);
+        const ordered = points.toSorted((a, b) => b.y - a.y);
         return { top: ordered[0].clone(), bottom: ordered[ordered.length - 1].clone() };
       };
       const start = exactStart ? exactExtent(source) : connectionExtent(source);
@@ -1845,7 +1845,7 @@ export default function Architecture({
         const halfHeight = Math.max(5, marker.scale.y * pixelScale * 0.3);
         occupied.push({ left: x - halfWidth, right: x + halfWidth, top: y - halfHeight, bottom: y + halfHeight });
       }
-      const ordered = [...nodeLabels].sort((a, b) => Number(b.id === selected) - Number(a.id === selected));
+      const ordered = nodeLabels.toSorted((a, b) => Number(b.id === selected) - Number(a.id === selected));
       for (const { id, sprite } of ordered) {
         if (!tracing && selected && id !== selected && !relatedNodes.has(id)) { sprite.visible = false; continue; }
         // A label's text occupies only part of its transparent sprite. Keep it
