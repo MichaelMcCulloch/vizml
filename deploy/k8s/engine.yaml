@@ -10,6 +10,8 @@ spec:
     metadata:
       labels: { app: vizml-engine }
     spec:
+      serviceAccountName: vizml-engine
+      automountServiceAccountToken: false
       imagePullSecrets: [{ name: regcred }]
       containers:
         - name: engine

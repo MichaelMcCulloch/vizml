@@ -10,6 +10,8 @@ spec:
     metadata:
       labels: { app: vizml-frontend }
     spec:
+      serviceAccountName: vizml-frontend
+      automountServiceAccountToken: false
       imagePullSecrets: [{ name: regcred }]
       containers:
         - name: frontend
