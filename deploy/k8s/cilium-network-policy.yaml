@@ -1,17 +1,6 @@
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: vizml-default-deny
-spec:
-  endpointSelector: {}
-  enableDefaultDeny:
-    ingress: true
-    egress: true
-  ingress:
-    - {}
-  egress:
-    - {}
----
+# Default-deny and kube-dns egress are provided cluster-wide by
+# CiliumClusterwideNetworkPolicy/homelab-strict-default-deny via namespace label
+# homelab.semanticallyinvalid.net/netpol: strict.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -21,24 +10,20 @@ spec:
     matchLabels:
       k8s:app: vizml-frontend
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: keda
+      toPorts:
+        - ports:
+            - port: "5173"
+              protocol: TCP
     - fromEntities:
-        - ingress
         - host
       toPorts:
         - ports:
             - port: "5173"
               protocol: TCP
   egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
-              protocol: TCP
     - toEndpoints:
         - matchLabels:
             k8s:app: vizml-engine
@@ -57,8 +42,9 @@ spec:
     matchLabels:
       k8s:app: vizml-engine
   ingress:
-    - fromEntities:
-        - host
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: keda
       toPorts:
         - ports:
             - port: "8000"
@@ -67,6 +53,12 @@ spec:
         - matchLabels:
             k8s:app: vizml-frontend
             k8s:io.kubernetes.pod.namespace: vizml
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+    - fromEntities:
+        - host
       toPorts:
         - ports:
             - port: "8000"

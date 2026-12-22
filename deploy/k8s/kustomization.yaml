@@ -1,7 +1,12 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: vizml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: vizml
+    includeSelectors: false
 resources:
+  - namespace.yaml
   - serviceaccounts.yaml
   - cilium-network-policy.yaml
   - frontend.yaml
@@ -10,6 +15,6 @@ resources:
   - httproute.yaml
 images:
   - name: registry.semanticallyinvalid.net/michaelmcculloch/vizml/frontend
-    newTag: "latest"
+    newTag: bootstrap
   - name: registry.semanticallyinvalid.net/michaelmcculloch/vizml/engine
-    newTag: "latest"
+    newTag: bootstrap

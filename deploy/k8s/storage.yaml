@@ -3,8 +3,10 @@ kind: PersistentVolumeClaim
 metadata:
   name: vizml-data
   annotations:
-    argocd.argoproj.io/sync-options: Prune=false
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   accessModes: [ReadWriteOnce]
+  storageClassName: csi-cephrbd-sc
+  volumeMode: Filesystem
   resources:
     requests: { storage: 20Gi }

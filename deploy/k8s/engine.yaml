@@ -3,6 +3,7 @@ kind: Deployment
 metadata: { name: vizml-engine }
 spec:
   replicas: 1
+  revisionHistoryLimit: 3
   strategy: { type: Recreate }
   selector:
     matchLabels: { app: vizml-engine }
@@ -13,9 +14,18 @@ spec:
       serviceAccountName: vizml-engine
       automountServiceAccountToken: false
       imagePullSecrets: [{ name: regcred }]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: engine
-          image: registry.semanticallyinvalid.net/michaelmcculloch/vizml/engine:latest
+          image: registry.semanticallyinvalid.net/michaelmcculloch/vizml/engine:bootstrap
+          imagePullPolicy: IfNotPresent
           ports: [{ containerPort: 8000 }]
           env:
             - { name: VIZML_APP_URL, value: "https://vizml.semanticallyinvalid.net/" }
@@ -29,11 +39,19 @@ spec:
           resources:
             requests: { cpu: 250m, memory: 1Gi }
             limits: { memory: 8Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
           volumeMounts:
             - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
       volumes:
         - name: data
           persistentVolumeClaim: { claimName: vizml-data }
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -41,3 +59,29 @@ metadata: { name: vizml-engine }
 spec:
   selector: { app: vizml-engine }
   ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: http.keda.sh/v1alpha1
+kind: HTTPScaledObject
+metadata:
+  name: vizml-engine
+spec:
+  hosts:
+    - vizml.semanticallyinvalid.net
+  pathPrefixes:
+    - /api
+    - /ws
+  scaleTargetRef:
+    name: vizml-engine
+    kind: Deployment
+    apiVersion: apps/v1
+    service: vizml-engine
+    port: 8000
+  replicas:
+    min: 0
+    max: 1
+  scaledownPeriod: 600
+  scalingMetric:
+    requestRate:
+      granularity: 1s
+      targetValue: 50
+      window: 1m

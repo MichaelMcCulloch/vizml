@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vizml
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  labels:
+    shared-gateway-access: "true"
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+    homelab.semanticallyinvalid.net/managed: "true"
+    homelab.semanticallyinvalid.net/netpol: strict
+    homelab.semanticallyinvalid.net/private-registry: "true"
+    homelab.semanticallyinvalid.net/scale-to-zero: "true"
