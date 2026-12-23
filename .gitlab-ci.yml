@@ -1,9 +1,9 @@
 include:
-  - component: $CI_SERVER_FQDN/fleet/ci-components/workflow@v1.0.1
-  - component: $CI_SERVER_FQDN/fleet/ci-components/validate@v1.0.1
+  - component: $CI_SERVER_FQDN/fleet/ci-components/workflow@v1.0.3
+  - component: $CI_SERVER_FQDN/fleet/ci-components/validate@v1.0.3
     inputs:
       kustomize_paths: deploy/k8s
-  - component: $CI_SERVER_FQDN/fleet/ci-components/build-image@v1.0.1
+  - component: $CI_SERVER_FQDN/fleet/ci-components/build-image@v1.0.3
     inputs:
       component: frontend
       dockerfile: docker/frontend.Dockerfile
@@ -21,7 +21,7 @@ include:
         - docker/frontend.Dockerfile
         - .dockerignore
         - .gitlab-ci.yml
-  - component: $CI_SERVER_FQDN/fleet/ci-components/build-image@v1.0.1
+  - component: $CI_SERVER_FQDN/fleet/ci-components/build-image@v1.0.3
     inputs:
       component: engine
       dockerfile: docker/engine.Dockerfile
@@ -34,7 +34,7 @@ include:
         - docker/engine.Dockerfile
         - .dockerignore
         - .gitlab-ci.yml
-  - component: $CI_SERVER_FQDN/fleet/ci-components/promote@v1.0.1
+  - component: $CI_SERVER_FQDN/fleet/ci-components/promote@v1.0.3
     inputs:
       app_name: vizml
       namespace: vizml
